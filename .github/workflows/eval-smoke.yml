@@ -1,0 +1,28 @@
+name: Eval Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  eval-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install core and enterprise packages with dev extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "packages/agent-register[dev]"
+          pip install -e "packages/agent-register-enterprise"
+      - name: Run 40-case clinical benchmark (offline deterministic mock)
+        run: |
+          python benchmarks/clinical-reconciliation/harness/ablations.py \
+            --provider mock \
+            --output /tmp/mock_smoke_runs.jsonl
+          python benchmarks/clinical-reconciliation/harness/reproduce_figures.py \
+            --input /tmp/mock_smoke_runs.jsonl \
+            --out-dir /tmp/generated_figures

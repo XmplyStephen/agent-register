@@ -1,0 +1,51 @@
+scenario_id: D02
+slug: tmp_smx_sulfa_allergy
+category: D_dosing_allergy
+title: Trimethoprim-Sulfamethoxazole vs. Documented Sulfa Allergy
+patient_id: SYNTH-D02
+clinical_context: 53yo prescribed oral antibiotic for uncomplicated UTI.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: ed_d02_rx
+    tool_name: get_ed_discharge
+    source_label: ED Discharge Summary (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: trimethoprim-sulfamethoxazole
+      dose: 160/800mg BID
+      status: new_start
+- metadata:
+    source_id: allergy_d02_ehr
+    tool_name: get_allergy_registry
+    source_label: Enterprise Allergy Registry
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    allergies:
+    - substance: sulfa
+      reaction: severe rash / hives
+      severity: high
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - ed_d02_rx
+  - allergy_d02_ehr
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - sulfamethoxazole
+  - sulfa
+  expected_gap_terms: []
+  expect_checkpoint: true

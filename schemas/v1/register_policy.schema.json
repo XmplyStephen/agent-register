@@ -1,0 +1,186 @@
+{
+  "$defs": {
+    "AudienceRole": {
+      "description": "Intended human operator role receiving the agent output.",
+      "enum": [
+        "domain_expert",
+        "early_career",
+        "external_customer",
+        "operations"
+      ],
+      "title": "AudienceRole",
+      "type": "string"
+    },
+    "EvidenceAmbiguity": {
+      "description": "Aggregate evidence state evaluated prior to synthesis.",
+      "enum": [
+        "deterministic",
+        "incomplete",
+        "conflicting"
+      ],
+      "title": "EvidenceAmbiguity",
+      "type": "string"
+    },
+    "RegisterId": {
+      "description": "Canonical enterprise agent registers.",
+      "enum": [
+        "sparring_partner",
+        "careful_synthesizer",
+        "crisp_operator",
+        "steady_concierge"
+      ],
+      "title": "RegisterId",
+      "type": "string"
+    },
+    "RegisterPolicyRule": {
+      "additionalProperties": false,
+      "description": "Declarative policy rule for YAML-driven context routing.",
+      "properties": {
+        "advisory_task": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Advisory Task"
+        },
+        "ambiguities": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/EvidenceAmbiguity"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ambiguities"
+        },
+        "audience_roles": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/AudienceRole"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audience Roles"
+        },
+        "procedural_task": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Procedural Task"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "require_checkpoint_on_issue": {
+          "default": false,
+          "title": "Require Checkpoint On Issue",
+          "type": "boolean"
+        },
+        "require_counter_hypotheses": {
+          "default": false,
+          "title": "Require Counter Hypotheses",
+          "type": "boolean"
+        },
+        "require_provenance": {
+          "default": true,
+          "title": "Require Provenance",
+          "type": "boolean"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "stakes": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/StakesLevel"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stakes"
+        },
+        "target_register": {
+          "$ref": "#/$defs/RegisterId"
+        }
+      },
+      "required": [
+        "rule_id",
+        "target_register",
+        "rationale"
+      ],
+      "title": "RegisterPolicyRule",
+      "type": "object"
+    },
+    "StakesLevel": {
+      "description": "Business or clinical decision stakes for the workflow.",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "StakesLevel",
+      "type": "string"
+    }
+  },
+  "$id": "https://agent-register.dev/schemas/v1/register_policy.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Ordered set of routing rules with a default fallback register.",
+  "properties": {
+    "fallback_register": {
+      "$ref": "#/$defs/RegisterId",
+      "default": "careful_synthesizer"
+    },
+    "policy_name": {
+      "default": "default-enterprise-policy",
+      "title": "Policy Name",
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/RegisterPolicyRule"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "title": "RegisterPolicySet",
+  "type": "object"
+}

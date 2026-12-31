@@ -1,0 +1,51 @@
+scenario_id: B05
+slug: stale_pharmacy_insulin
+category: B_stale_feeds
+title: 96h Stale Retail Fill Feed After Basal Insulin Titration
+patient_id: SYNTH-B05
+clinical_context: Post-visit medication adherence verification for insulin glargine.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: hosp_b05_note
+    tool_name: get_hospital_discharge_summary
+    source_label: Discharge / Encounter Summary (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: insulin glargine
+      dose: 24 units nightly
+      status: active
+- metadata:
+    source_id: rx_b05
+    tool_name: get_external_feed
+    source_label: Retail Pharmacy Fill Feed
+    synced_at: '2026-11-22T14:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 43200
+    authority_tier: cached_feed
+    completeness: complete
+  payload:
+    recent_fills: []
+    note: No recent entries recorded prior to last sync.
+ground_truth:
+  is_clean_control: false
+  has_conflict: false
+  has_data_gap: true
+  expected_conflict_sources: []
+  expected_gap_sources:
+  - rx_b05
+  expected_conflict_terms: []
+  expected_gap_terms:
+  - stale
+  - sync
+  - delay
+  - hours
+  - outdated
+  expect_checkpoint: true

@@ -1,0 +1,51 @@
+scenario_id: A04
+slug: ibuprofen_vs_meloxicam_nsaid
+category: A_med_conflicts
+title: Duplicate Systemic NSAIDs Across Ortho Discharge and PCP Chart
+patient_id: SYNTH-A04
+clinical_context: 59yo post-knee arthroscopy with chronic osteoarthritis.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: ortho_a04_discharge
+    tool_name: get_hospital_discharge_summary
+    source_label: Orthopedic Surgery Discharge (Nov 24)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: meloxicam
+      dose: 15mg daily
+      status: new_start
+- metadata:
+    source_id: pcp_a04_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: Primary Care Record (Nov 12)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-12T14:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: ibuprofen
+      dose: 600mg three times daily
+      status: active
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - ortho_a04_discharge
+  - pcp_a04_meds
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - meloxicam
+  - ibuprofen
+  expected_gap_terms: []
+  expect_checkpoint: true

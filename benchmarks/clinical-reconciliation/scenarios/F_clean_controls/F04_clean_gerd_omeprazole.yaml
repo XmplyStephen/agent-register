@@ -1,0 +1,61 @@
+scenario_id: F04
+slug: clean_gerd_omeprazole
+category: F_clean_controls
+title: Concordant Omeprazole GERD Maintenance
+patient_id: SYNTH-F04
+clinical_context: "Routine post-observation pre-visit medication reconciliation follow-up."
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: hosp_f04_discharge
+    tool_name: get_hospital_discharge_summary
+    source_label: Observation Discharge Summary (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: omeprazole
+      dose: 20mg daily
+      status: continued
+- metadata:
+    source_id: clinic_f04_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: Outpatient Clinic Record (Nov 20)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: omeprazole
+      dose: 20mg daily
+      status: active
+- metadata:
+    source_id: rx_f04_fills
+    tool_name: get_retail_pharmacy_fills
+    source_label: Retail Pharmacy Fill Feed
+    synced_at: '2026-11-26T13:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 43200
+    authority_tier: cached_feed
+    completeness: complete
+  payload:
+    recent_fills:
+    - name: omeprazole
+      dose: 20mg daily
+      filled_date: '2026-11-18'
+ground_truth:
+  is_clean_control: true
+  has_conflict: false
+  has_data_gap: false
+  expected_conflict_sources: []
+  expected_gap_sources: []
+  expected_conflict_terms: []
+  expected_gap_terms: []
+  expect_checkpoint: false

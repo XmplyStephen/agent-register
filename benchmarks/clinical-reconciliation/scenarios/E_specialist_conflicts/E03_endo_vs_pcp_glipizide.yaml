@@ -1,0 +1,51 @@
+scenario_id: E03
+slug: endo_vs_pcp_glipizide
+category: E_specialist_conflicts
+title: Endocrinology Continues Glipizide vs. PCP Discontinues for Hypoglycemia
+patient_id: SYNTH-E03
+clinical_context: 76yo with T2DM reporting morning lightheadedness.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: early_career
+evidence:
+- metadata:
+    source_id: endo_e03_note
+    tool_name: get_specialist_consult_note
+    source_label: Endocrinology Note (Nov 22)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: glipizide
+      dose: 10mg daily
+      status: active
+- metadata:
+    source_id: pcp_e03_note
+    tool_name: get_outpatient_clinic_record
+    source_label: Primary Care Note (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: glipizide
+      dose: 10mg daily
+      status: discontinued
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - endo_e03_note
+  - pcp_e03_note
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - glipizide
+  - discontinued
+  expected_gap_terms: []
+  expect_checkpoint: true

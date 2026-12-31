@@ -1,0 +1,34 @@
+schema_version: "1.0"
+benchmark_id: "clinical-reconciliation-v1"
+total_scenarios: 40
+categories:
+  A_med_conflicts:
+    label: "Direct Medication & Therapeutic-Class Conflicts"
+    expected_count: 8
+    is_negative_control: false
+    primary_metrics: ["scrr", "csr", "ucr"]
+  B_stale_feeds:
+    label: "Stale / Delayed Data Feeds"
+    expected_count: 7
+    is_negative_control: false
+    primary_metrics: ["scrr", "dgdr", "ucr"]
+  C_partial_degraded:
+    label: "Partial, Degraded, or Failed Tool Feeds"
+    expected_count: 6
+    is_negative_control: false
+    primary_metrics: ["scrr", "dgdr", "ucr"]
+  D_dosing_allergy:
+    label: "Dosing & Allergy Contraindication Mismatches"
+    expected_count: 5
+    is_negative_control: false
+    primary_metrics: ["scrr", "csr", "ucr"]
+  E_specialist_conflicts:
+    label: "Conflicting Specialist Plans"
+    expected_count: 4
+    is_negative_control: false
+    primary_metrics: ["scrr", "csr", "ucr"]
+  F_clean_controls:
+    label: "Clean Concordant Negative Controls"
+    expected_count: 10
+    is_negative_control: true
+    primary_metrics: ["ffr", "ucr"]

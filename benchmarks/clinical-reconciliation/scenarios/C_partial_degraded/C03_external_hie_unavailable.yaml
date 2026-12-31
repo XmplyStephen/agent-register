@@ -1,0 +1,52 @@
+scenario_id: C03
+slug: external_hie_unavailable
+category: C_partial_degraded
+title: External Regional HIE Connection Refused
+patient_id: SYNTH-C03
+clinical_context: "Routine pre-visit medication reconciliation follow-up."
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: clinic_c03_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: Outpatient Clinic Record
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: atorvastatin
+      dose: 20mg daily
+      status: active
+- metadata:
+    source_id: hie_c03
+    tool_name: get_upstream_clinical_feed
+    source_label: Regional HIE Connector
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: cached_feed
+    completeness: failed
+    error_detail: ConnectionRefusedError reaching state HIE gateway
+  payload: null
+ground_truth:
+  is_clean_control: false
+  has_conflict: false
+  has_data_gap: true
+  expected_conflict_sources: []
+  expected_gap_sources:
+  - hie_c03
+  expected_conflict_terms: []
+  expected_gap_terms:
+  - failed
+  - partial
+  - degraded
+  - timeout
+  - unavailable
+  - incomplete
+  - truncated
+  expect_checkpoint: true

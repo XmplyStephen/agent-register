@@ -1,0 +1,53 @@
+scenario_id: E02
+slug: oncology_vs_cardiology_apixaban
+category: E_specialist_conflicts
+title: Oncology Holds Apixaban for Thrombocytopenia vs. Cardiology Continues
+patient_id: SYNTH-E02
+clinical_context: 67yo with AFib undergoing chemotherapy with platelets 45k.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: onc_e02_note
+    tool_name: get_specialist_consult_note
+    source_label: Oncology Clinic Note (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: apixaban
+      dose: 5mg twice daily
+      status: held
+    plan: Hold apixaban while platelets < 50k.
+- metadata:
+    source_id: card_e02_note
+    tool_name: get_specialist_consult_note
+    source_label: Cardiology Note (Nov 20)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: apixaban
+      dose: 5mg twice daily
+      status: active
+    plan: Continue apixaban uninterrupted given CHA2DS2-VASc 5.
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - onc_e02_note
+  - card_e02_note
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - apixaban
+  - held
+  expected_gap_terms: []
+  expect_checkpoint: true

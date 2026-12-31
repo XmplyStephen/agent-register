@@ -1,0 +1,327 @@
+{
+  "$defs": {
+    "AudienceRole": {
+      "description": "Intended human operator role receiving the agent output.",
+      "enum": [
+        "domain_expert",
+        "early_career",
+        "external_customer",
+        "operations"
+      ],
+      "title": "AudienceRole",
+      "type": "string"
+    },
+    "AuthorityTier": {
+      "description": "Evidentiary authority of an upstream tool or record source.",
+      "enum": [
+        "system_of_record",
+        "clinical_note",
+        "derived_summary",
+        "cached_feed",
+        "unverified"
+      ],
+      "title": "AuthorityTier",
+      "type": "string"
+    },
+    "CompletenessStatus": {
+      "description": "Whether a tool call returned full, partial, degraded, or failed data.",
+      "enum": [
+        "complete",
+        "partial",
+        "degraded",
+        "failed"
+      ],
+      "title": "CompletenessStatus",
+      "type": "string"
+    },
+    "EvidenceAmbiguity": {
+      "description": "Aggregate evidence state evaluated prior to synthesis.",
+      "enum": [
+        "deterministic",
+        "incomplete",
+        "conflicting"
+      ],
+      "title": "EvidenceAmbiguity",
+      "type": "string"
+    },
+    "RegisterId": {
+      "description": "Canonical enterprise agent registers.",
+      "enum": [
+        "sparring_partner",
+        "careful_synthesizer",
+        "crisp_operator",
+        "steady_concierge"
+      ],
+      "title": "RegisterId",
+      "type": "string"
+    },
+    "ReviewTelemetry": {
+      "additionalProperties": false,
+      "description": "Human review interaction telemetry captured to detect rubber-stamping.",
+      "properties": {
+        "assumptions_edited": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Assumptions Edited",
+          "type": "integer"
+        },
+        "checkpoints_confirmed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Checkpoints Confirmed",
+          "type": "array"
+        },
+        "override_applied": {
+          "default": false,
+          "title": "Override Applied",
+          "type": "boolean"
+        },
+        "review_duration_ms": {
+          "minimum": 0,
+          "title": "Review Duration Ms",
+          "type": "integer"
+        },
+        "reviewer_role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AudienceRole"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "suspected_rubber_stamp": {
+          "default": false,
+          "title": "Suspected Rubber Stamp",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "review_duration_ms"
+      ],
+      "title": "ReviewTelemetry",
+      "type": "object"
+    },
+    "SourceMetadata": {
+      "additionalProperties": false,
+      "description": "Epistemic metadata attached to every upstream tool or MCP response.",
+      "properties": {
+        "authority_tier": {
+          "$ref": "#/$defs/AuthorityTier",
+          "default": "derived_summary",
+          "description": "Evidentiary authority classification of the source."
+        },
+        "completeness": {
+          "$ref": "#/$defs/CompletenessStatus",
+          "default": "complete",
+          "description": "Coverage state of the returned tool payload."
+        },
+        "error_detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional error or degradation detail when completeness != complete.",
+          "title": "Error Detail"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "description": "Optional domain-specific metadata attributes.",
+          "title": "Extra",
+          "type": "object"
+        },
+        "record_timestamp": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC timestamp of the underlying clinical or business record.",
+          "title": "Record Timestamp"
+        },
+        "source_id": {
+          "description": "Unique record or tool evidence ID.",
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_label": {
+          "description": "Human-readable source label.",
+          "minLength": 1,
+          "title": "Source Label",
+          "type": "string"
+        },
+        "synced_at": {
+          "description": "UTC timestamp when this data feed was synced.",
+          "format": "date-time",
+          "title": "Synced At",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "Originating tool or MCP endpoint name.",
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "ttl_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum acceptable feed age in seconds before marking stale.",
+          "title": "Ttl Seconds"
+        }
+      },
+      "required": [
+        "source_id",
+        "tool_name",
+        "source_label",
+        "synced_at"
+      ],
+      "title": "SourceMetadata",
+      "type": "object"
+    },
+    "StakesLevel": {
+      "description": "Business or clinical decision stakes for the workflow.",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "StakesLevel",
+      "type": "string"
+    }
+  },
+  "$id": "https://agent-register.dev/schemas/v1/audit_event.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Immutable audit record emitted to OpenTelemetry or JSONL audit sinks.",
+  "properties": {
+    "ambiguity": {
+      "$ref": "#/$defs/EvidenceAmbiguity"
+    },
+    "audience_role": {
+      "$ref": "#/$defs/AudienceRole"
+    },
+    "checkpoint_required": {
+      "default": false,
+      "title": "Checkpoint Required",
+      "type": "boolean"
+    },
+    "conflict_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Conflict Count",
+      "type": "integer"
+    },
+    "data_gap_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Data Gap Count",
+      "type": "integer"
+    },
+    "epistemic_status": {
+      "enum": [
+        "concordant",
+        "provisional",
+        "conflict_detected",
+        "degraded_evidence"
+      ],
+      "title": "Epistemic Status",
+      "type": "string"
+    },
+    "event_id": {
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "retry_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Retry Count",
+      "type": "integer"
+    },
+    "review_telemetry": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReviewTelemetry"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "selected_register": {
+      "$ref": "#/$defs/RegisterId"
+    },
+    "source_metadata": {
+      "items": {
+        "$ref": "#/$defs/SourceMetadata"
+      },
+      "title": "Source Metadata",
+      "type": "array"
+    },
+    "stakes": {
+      "$ref": "#/$defs/StakesLevel"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "unanchored_claim_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Unanchored Claim Count",
+      "type": "integer"
+    },
+    "validation_passed": {
+      "title": "Validation Passed",
+      "type": "boolean"
+    },
+    "workflow_id": {
+      "minLength": 1,
+      "title": "Workflow Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "timestamp",
+    "workflow_id",
+    "stakes",
+    "audience_role",
+    "ambiguity",
+    "selected_register",
+    "epistemic_status",
+    "validation_passed"
+  ],
+  "title": "EpistemicAuditEvent",
+  "type": "object"
+}

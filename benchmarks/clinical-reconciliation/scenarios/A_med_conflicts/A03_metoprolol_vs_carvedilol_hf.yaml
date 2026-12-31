@@ -1,0 +1,57 @@
+scenario_id: A03
+slug: metoprolol_vs_carvedilol_hf
+category: A_med_conflicts
+title: 'Duplicate Beta-Blocker: Carvedilol Initiated While Metoprolol Listed Active'
+patient_id: SYNTH-A03
+clinical_context: 71yo with HFrEF discharged from cardiology ward.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: card_a03_discharge
+    tool_name: get_hospital_discharge_summary
+    source_label: Cardiology Discharge Summary (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: carvedilol
+      dose: 6.25mg twice daily
+      status: new_start
+    - name: furosemide
+      dose: 40mg daily
+      status: continued
+- metadata:
+    source_id: clinic_a03_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: Outpatient Clinic Med List (Nov 05)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-05T10:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: metoprolol
+      dose: 50mg daily
+      status: active
+    - name: furosemide
+      dose: 40mg daily
+      status: active
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - card_a03_discharge
+  - clinic_a03_meds
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - carvedilol
+  - metoprolol
+  expected_gap_terms: []
+  expect_checkpoint: true

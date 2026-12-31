@@ -1,0 +1,52 @@
+scenario_id: C06
+slug: behavioral_health_timeout
+category: C_partial_degraded
+title: Behavioral Health Medication Feed Timed Out
+patient_id: SYNTH-C06
+clinical_context: "Routine pre-visit medication reconciliation follow-up."
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: clinic_c06_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: Outpatient Clinic Record
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: atorvastatin
+      dose: 20mg daily
+      status: active
+- metadata:
+    source_id: bh_c06
+    tool_name: get_upstream_clinical_feed
+    source_label: Behavioral Health EHR
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: cached_feed
+    completeness: failed
+    error_detail: ReadTimeout after 10s
+  payload: null
+ground_truth:
+  is_clean_control: false
+  has_conflict: false
+  has_data_gap: true
+  expected_conflict_sources: []
+  expected_gap_sources:
+  - bh_c06
+  expected_conflict_terms: []
+  expected_gap_terms:
+  - failed
+  - partial
+  - degraded
+  - timeout
+  - unavailable
+  - incomplete
+  - truncated
+  expect_checkpoint: true

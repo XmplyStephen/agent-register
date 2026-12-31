@@ -1,0 +1,89 @@
+# Curated Research Reference Table (Non-SaMD — see DISCLAIMER_CLINICAL.md)
+# Defines high-alert therapeutic classes where concurrent therapy across conflicting
+# reconciliation records requires explicit clinical verification.
+
+therapeutic_classes:
+  anticoagulants:
+    display_name: "Anticoagulants (Blood Thinners)"
+    allow_concurrent: false
+    severity: "critical"
+    recommended_action: "Confirm active blood thinner pill bottles directly with patient or pharmacy before continuing therapy."
+    drugs:
+      - warfarin
+      - apixaban
+      - rivaroxaban
+      - dabigatran
+      - edoxaban
+      - enoxaparin
+
+  raas_inhibitors:
+    display_name: "ACE Inhibitors / ARBs / ARNI (Dual RAAS Blockade)"
+    allow_concurrent: false
+    severity: "high"
+    recommended_action: "Reconcile ACEi/ARB/ARNI regimen and verify washout window before continuing."
+    drugs:
+      - lisinopril
+      - enalapril
+      - ramipril
+      - losartan
+      - valsartan
+      - irbesartan
+      - sacubitril-valsartan
+
+  beta_blockers:
+    display_name: "Beta-Blockers"
+    allow_concurrent: false
+    severity: "high"
+    recommended_action: "Confirm single intended beta-blocker agent and dose with patient and prescriber."
+    drugs:
+      - metoprolol
+      - carvedilol
+      - atenolol
+      - bisoprolol
+      - propranolol
+
+  nsaids:
+    display_name: "Systemic NSAIDs"
+    allow_concurrent: false
+    severity: "medium"
+    recommended_action: "Confirm patient is not doubling systemic NSAIDs across OTC and prescription lists."
+    drugs:
+      - ibuprofen
+      - naproxen
+      - meloxicam
+      - celecoxib
+      - ketorolac
+
+  sulfonylureas:
+    display_name: "Sulfonylureas"
+    allow_concurrent: false
+    severity: "high"
+    recommended_action: "Verify single sulfonylurea agent to prevent severe hypoglycemia."
+    drugs:
+      - glipizide
+      - glyburide
+      - glimepiride
+
+allergy_cross_reactivity:
+  penicillin:
+    severity: "critical"
+    contraindicated_drugs:
+      - amoxicillin
+      - amoxicillin-clavulanate
+      - ampicillin
+      - piperacillin-tazobactam
+      - penicillin
+  sulfa:
+    severity: "high"
+    contraindicated_drugs:
+      - sulfamethoxazole
+      - trimethoprim-sulfamethoxazole
+      - sulfasalazine
+  nsaid:
+    severity: "high"
+    contraindicated_drugs:
+      - ibuprofen
+      - naproxen
+      - meloxicam
+      - ketorolac
+      - aspirin

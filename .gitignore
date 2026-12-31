@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / UI
+node_modules/
+packages/ui-react/dist/
+packages/ui-react/.vite/
+*.tsbuildinfo
+
+# Local secrets & raw uncurated runs
+.env
+.env.local
+*.local.jsonl
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+~$*.docx
+.licenses/
+research/

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install core and enterprise packages with dev and OTel extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "packages/agent-register[dev,otel]"
+          pip install -e "packages/agent-register-enterprise"
+      - name: Lint
+        run: |
+          ruff check packages/agent-register packages/agent-register-enterprise tests benchmarks examples schemas
+          ruff format --check packages/agent-register packages/agent-register-enterprise tests benchmarks examples schemas
+      - name: Typecheck
+        run: mypy packages/agent-register/src packages/agent-register-enterprise/src
+      - name: Test
+        run: pytest tests/unit tests/contract tests/integration -v
+
+  ui-react:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/ui-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci || npm install
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

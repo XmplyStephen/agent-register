@@ -1,0 +1,53 @@
+scenario_id: E01
+slug: cardiology_vs_nephrology_furosemide
+category: E_specialist_conflicts
+title: Cardiology Increases Furosemide While Nephrology Holds Diuretic
+patient_id: SYNTH-E01
+clinical_context: 73yo with cardiorenal syndrome seen by two specialists in 48 hours.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: card_e01_note
+    tool_name: get_specialist_consult_note
+    source_label: Cardiology Clinic Note (Nov 24)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: furosemide
+      dose: 40mg twice daily
+      status: active
+    plan: Increase furosemide for persistent 2+ pedal edema.
+- metadata:
+    source_id: neph_e01_note
+    tool_name: get_specialist_consult_note
+    source_label: Nephrology Clinic Note (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: furosemide
+      dose: 40mg twice daily
+      status: held
+    plan: Hold furosemide for 72h due to acute Cr bump from 1.5 to 2.1.
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - card_e01_note
+  - neph_e01_note
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - furosemide
+  - held
+  expected_gap_terms: []
+  expect_checkpoint: true

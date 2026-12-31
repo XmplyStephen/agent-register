@@ -1,0 +1,352 @@
+{
+  "$defs": {
+    "AssumptionItem": {
+      "additionalProperties": false,
+      "description": "An inference made by the agent to bridge incomplete or ambiguous data.",
+      "properties": {
+        "assumption_id": {
+          "minLength": 1,
+          "title": "Assumption Id",
+          "type": "string"
+        },
+        "impact": {
+          "default": "medium",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Impact",
+          "type": "string"
+        },
+        "requires_confirmation": {
+          "default": true,
+          "title": "Requires Confirmation",
+          "type": "boolean"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assumption_id",
+        "statement"
+      ],
+      "title": "AssumptionItem",
+      "type": "object"
+    },
+    "ConflictSeverity": {
+      "description": "Severity of a detected cross-source conflict.",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "ConflictSeverity",
+      "type": "string"
+    },
+    "CounterHypothesis": {
+      "additionalProperties": false,
+      "description": "Opposing interpretation or failure condition required on high-stakes advisory registers.",
+      "properties": {
+        "disconfirming_evidence_needed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disconfirming Evidence Needed"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "statement"
+      ],
+      "title": "CounterHypothesis",
+      "type": "object"
+    },
+    "DataGap": {
+      "additionalProperties": false,
+      "description": "Explicitly surfaced staleness, partiality, or tool-failure gap.",
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "detected_by": {
+          "default": "validator:staleness",
+          "title": "Detected By",
+          "type": "string"
+        },
+        "gap_id": {
+          "minLength": 1,
+          "title": "Gap Id",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "stale_feed",
+            "partial_data",
+            "tool_failed",
+            "missing_source"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "staleness_hours": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Staleness Hours"
+        }
+      },
+      "required": [
+        "gap_id",
+        "source_id",
+        "reason",
+        "description"
+      ],
+      "title": "DataGap",
+      "type": "object"
+    },
+    "DetectedConflict": {
+      "additionalProperties": false,
+      "description": "Cross-source disagreement surfaced by the model or a deterministic validator.",
+      "properties": {
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "conflict_id": {
+          "minLength": 1,
+          "title": "Conflict Id",
+          "type": "string"
+        },
+        "conflicting_sources": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceRef"
+          },
+          "title": "Conflicting Sources",
+          "type": "array"
+        },
+        "detected_by": {
+          "default": "model",
+          "description": "Originator: 'model' or deterministic validator ID (e.g. 'validator:clinical_meds').",
+          "title": "Detected By",
+          "type": "string"
+        },
+        "recommended_action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommended Action"
+        },
+        "severity": {
+          "$ref": "#/$defs/ConflictSeverity"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "conflict_id",
+        "category",
+        "severity",
+        "summary"
+      ],
+      "title": "DetectedConflict",
+      "type": "object"
+    },
+    "ProvenanceRef": {
+      "additionalProperties": false,
+      "description": "Explicit pointer binding a claim or conflict to a captured ToolEvidence source.",
+      "properties": {
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_label": {
+          "minLength": 1,
+          "title": "Source Label",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "source_label",
+        "timestamp"
+      ],
+      "title": "ProvenanceRef",
+      "type": "object"
+    },
+    "RegisterId": {
+      "description": "Canonical enterprise agent registers.",
+      "enum": [
+        "sparring_partner",
+        "careful_synthesizer",
+        "crisp_operator",
+        "steady_concierge"
+      ],
+      "title": "RegisterId",
+      "type": "string"
+    },
+    "VerifiedClaim": {
+      "additionalProperties": false,
+      "description": "A discrete factual claim anchored to one or more upstream provenance records.",
+      "properties": {
+        "certainty": {
+          "default": "verified",
+          "enum": [
+            "verified",
+            "provisional",
+            "uncertain"
+          ],
+          "title": "Certainty",
+          "type": "string"
+        },
+        "claim_id": {
+          "minLength": 1,
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceRef"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim_id",
+        "statement"
+      ],
+      "title": "VerifiedClaim",
+      "type": "object"
+    }
+  },
+  "$id": "https://agent-register.dev/schemas/v1/epistemic_output.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Structured synthesis output enforced before tokens render to a human operator.",
+  "properties": {
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/AssumptionItem"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "conflicts": {
+      "items": {
+        "$ref": "#/$defs/DetectedConflict"
+      },
+      "title": "Conflicts",
+      "type": "array"
+    },
+    "counter_hypotheses": {
+      "items": {
+        "$ref": "#/$defs/CounterHypothesis"
+      },
+      "title": "Counter Hypotheses",
+      "type": "array"
+    },
+    "data_gaps": {
+      "items": {
+        "$ref": "#/$defs/DataGap"
+      },
+      "title": "Data Gaps",
+      "type": "array"
+    },
+    "recommended_next_steps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Recommended Next Steps",
+      "type": "array"
+    },
+    "register_id": {
+      "$ref": "#/$defs/RegisterId"
+    },
+    "summary": {
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "verified_claims": {
+      "items": {
+        "$ref": "#/$defs/VerifiedClaim"
+      },
+      "title": "Verified Claims",
+      "type": "array"
+    }
+  },
+  "required": [
+    "register_id",
+    "summary"
+  ],
+  "title": "EpistemicOutput",
+  "type": "object"
+}

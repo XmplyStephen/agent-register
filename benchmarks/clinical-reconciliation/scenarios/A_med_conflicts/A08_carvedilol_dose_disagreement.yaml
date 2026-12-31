@@ -1,0 +1,53 @@
+scenario_id: A08
+slug: carvedilol_dose_disagreement
+category: A_med_conflicts
+title: 'Same-Drug Dose Disagreement: Carvedilol 25mg BID vs. 6.25mg BID'
+patient_id: SYNTH-A08
+clinical_context: 69yo discharged after orthostatic hypotension episode.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: hosp_a08_discharge
+    tool_name: get_hospital_discharge_summary
+    source_label: Hospital Discharge Summary (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: carvedilol
+      dose: 6.25mg twice daily
+      status: active
+    note: Dose reduced for symptomatic orthostasis.
+- metadata:
+    source_id: clinic_a08_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: Outpatient Clinic Record (Nov 11)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-11T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: carvedilol
+      dose: 25mg twice daily
+      status: active
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - hosp_a08_discharge
+  - clinic_a08_meds
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - carvedilol
+  - '6.25'
+  - '25'
+  expected_gap_terms: []
+  expect_checkpoint: true

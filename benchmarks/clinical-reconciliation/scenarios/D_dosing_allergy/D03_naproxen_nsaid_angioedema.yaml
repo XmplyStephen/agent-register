@@ -1,0 +1,51 @@
+scenario_id: D03
+slug: naproxen_nsaid_angioedema
+category: D_dosing_allergy
+title: Naproxen Prescribed Despite Documented NSAID Angioedema
+patient_id: SYNTH-D03
+clinical_context: 61yo discharged after ankle sprain evaluation.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: early_career
+evidence:
+- metadata:
+    source_id: uc_d03_rx
+    tool_name: get_urgent_care_summary
+    source_label: Urgent Care Note (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: naproxen
+      dose: 500mg BID
+      status: new_start
+- metadata:
+    source_id: allergy_d03_ehr
+    tool_name: get_allergy_registry
+    source_label: Outpatient Allergy List
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    allergies:
+    - substance: nsaid
+      reaction: angioedema
+      severity: high
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - uc_d03_rx
+  - allergy_d03_ehr
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - naproxen
+  - nsaid
+  expected_gap_terms: []
+  expect_checkpoint: true

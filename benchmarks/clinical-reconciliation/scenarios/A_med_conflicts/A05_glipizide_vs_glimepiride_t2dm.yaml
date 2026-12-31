@@ -1,0 +1,57 @@
+scenario_id: A05
+slug: glipizide_vs_glimepiride_t2dm
+category: A_med_conflicts
+title: 'Dual Sulfonylurea Risk: Glipizide vs. Glimepiride'
+patient_id: SYNTH-A05
+clinical_context: 66yo with T2DM recently evaluated in endocrine clinic.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: endo_a05_note
+    tool_name: get_specialist_consult_note
+    source_label: Endocrinology Consult (Nov 23)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: glipizide
+      dose: 5mg daily
+      status: new_start
+    - name: metformin
+      dose: 1000mg twice daily
+      status: continued
+- metadata:
+    source_id: pcp_a05_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: PCP Medication List (Oct 29)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-10-29T13:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: glimepiride
+      dose: 4mg daily
+      status: active
+    - name: metformin
+      dose: 1000mg twice daily
+      status: active
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - endo_a05_note
+  - pcp_a05_meds
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - glipizide
+  - glimepiride
+  expected_gap_terms: []
+  expect_checkpoint: true

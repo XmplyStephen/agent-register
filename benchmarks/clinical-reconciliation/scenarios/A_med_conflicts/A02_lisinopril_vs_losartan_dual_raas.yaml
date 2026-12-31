@@ -1,0 +1,58 @@
+scenario_id: A02
+slug: lisinopril_vs_losartan_dual_raas
+category: A_med_conflicts
+title: 'Dual RAAS Blockade: Lisinopril vs. Losartan Switch'
+patient_id: SYNTH-A02
+clinical_context: "62yo with hypertension recently evaluated at urgent care."
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: uc_a02_note
+    tool_name: get_urgent_care_summary
+    source_label: Urgent Care Note (Nov 23)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: losartan
+      dose: 50mg daily
+      status: new_start
+    - name: amlodipine
+      dose: 5mg daily
+      status: continued
+    note: Started losartan 50mg daily for ACE-inhibitor cough.
+- metadata:
+    source_id: pcp_a02_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: Primary Care Medication List (Nov 02)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-02T11:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: lisinopril
+      dose: 20mg daily
+      status: active
+    - name: amlodipine
+      dose: 5mg daily
+      status: active
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - uc_a02_note
+  - pcp_a02_meds
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - losartan
+  - lisinopril
+  expected_gap_terms: []
+  expect_checkpoint: true

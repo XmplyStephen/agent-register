@@ -1,0 +1,690 @@
+{
+  "$defs": {
+    "AssumptionItem": {
+      "additionalProperties": false,
+      "description": "An inference made by the agent to bridge incomplete or ambiguous data.",
+      "properties": {
+        "assumption_id": {
+          "minLength": 1,
+          "title": "Assumption Id",
+          "type": "string"
+        },
+        "impact": {
+          "default": "medium",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Impact",
+          "type": "string"
+        },
+        "requires_confirmation": {
+          "default": true,
+          "title": "Requires Confirmation",
+          "type": "boolean"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assumption_id",
+        "statement"
+      ],
+      "title": "AssumptionItem",
+      "type": "object"
+    },
+    "AuthorityTier": {
+      "description": "Evidentiary authority of an upstream tool or record source.",
+      "enum": [
+        "system_of_record",
+        "clinical_note",
+        "derived_summary",
+        "cached_feed",
+        "unverified"
+      ],
+      "title": "AuthorityTier",
+      "type": "string"
+    },
+    "CheckpointItem": {
+      "additionalProperties": false,
+      "description": "Active human-in-the-loop sign-off requirement rendered by the frontend.",
+      "properties": {
+        "checkpoint_id": {
+          "minLength": 1,
+          "title": "Checkpoint Id",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "related_conflict_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Related Conflict Ids",
+          "type": "array"
+        },
+        "related_gap_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Related Gap Ids",
+          "type": "array"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "checkpoint_id",
+        "label"
+      ],
+      "title": "CheckpointItem",
+      "type": "object"
+    },
+    "CompletenessStatus": {
+      "description": "Whether a tool call returned full, partial, degraded, or failed data.",
+      "enum": [
+        "complete",
+        "partial",
+        "degraded",
+        "failed"
+      ],
+      "title": "CompletenessStatus",
+      "type": "string"
+    },
+    "ConflictSeverity": {
+      "description": "Severity of a detected cross-source conflict.",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "ConflictSeverity",
+      "type": "string"
+    },
+    "CounterHypothesis": {
+      "additionalProperties": false,
+      "description": "Opposing interpretation or failure condition required on high-stakes advisory registers.",
+      "properties": {
+        "disconfirming_evidence_needed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disconfirming Evidence Needed"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "statement"
+      ],
+      "title": "CounterHypothesis",
+      "type": "object"
+    },
+    "DataGap": {
+      "additionalProperties": false,
+      "description": "Explicitly surfaced staleness, partiality, or tool-failure gap.",
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "detected_by": {
+          "default": "validator:staleness",
+          "title": "Detected By",
+          "type": "string"
+        },
+        "gap_id": {
+          "minLength": 1,
+          "title": "Gap Id",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "stale_feed",
+            "partial_data",
+            "tool_failed",
+            "missing_source"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "staleness_hours": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Staleness Hours"
+        }
+      },
+      "required": [
+        "gap_id",
+        "source_id",
+        "reason",
+        "description"
+      ],
+      "title": "DataGap",
+      "type": "object"
+    },
+    "DetectedConflict": {
+      "additionalProperties": false,
+      "description": "Cross-source disagreement surfaced by the model or a deterministic validator.",
+      "properties": {
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "conflict_id": {
+          "minLength": 1,
+          "title": "Conflict Id",
+          "type": "string"
+        },
+        "conflicting_sources": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceRef"
+          },
+          "title": "Conflicting Sources",
+          "type": "array"
+        },
+        "detected_by": {
+          "default": "model",
+          "description": "Originator: 'model' or deterministic validator ID (e.g. 'validator:clinical_meds').",
+          "title": "Detected By",
+          "type": "string"
+        },
+        "recommended_action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommended Action"
+        },
+        "severity": {
+          "$ref": "#/$defs/ConflictSeverity"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "conflict_id",
+        "category",
+        "severity",
+        "summary"
+      ],
+      "title": "DetectedConflict",
+      "type": "object"
+    },
+    "DisplayMode": {
+      "description": "Frontend visual framing directive.",
+      "enum": [
+        "final",
+        "working_draft",
+        "procedural_log"
+      ],
+      "title": "DisplayMode",
+      "type": "string"
+    },
+    "EpistemicOutput": {
+      "additionalProperties": false,
+      "description": "Structured synthesis output enforced before tokens render to a human operator.",
+      "properties": {
+        "assumptions": {
+          "items": {
+            "$ref": "#/$defs/AssumptionItem"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "conflicts": {
+          "items": {
+            "$ref": "#/$defs/DetectedConflict"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "counter_hypotheses": {
+          "items": {
+            "$ref": "#/$defs/CounterHypothesis"
+          },
+          "title": "Counter Hypotheses",
+          "type": "array"
+        },
+        "data_gaps": {
+          "items": {
+            "$ref": "#/$defs/DataGap"
+          },
+          "title": "Data Gaps",
+          "type": "array"
+        },
+        "recommended_next_steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recommended Next Steps",
+          "type": "array"
+        },
+        "register_id": {
+          "$ref": "#/$defs/RegisterId"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "verified_claims": {
+          "items": {
+            "$ref": "#/$defs/VerifiedClaim"
+          },
+          "title": "Verified Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "register_id",
+        "summary"
+      ],
+      "title": "EpistemicOutput",
+      "type": "object"
+    },
+    "ProvenanceRef": {
+      "additionalProperties": false,
+      "description": "Explicit pointer binding a claim or conflict to a captured ToolEvidence source.",
+      "properties": {
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_label": {
+          "minLength": 1,
+          "title": "Source Label",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "source_label",
+        "timestamp"
+      ],
+      "title": "ProvenanceRef",
+      "type": "object"
+    },
+    "RegisterId": {
+      "description": "Canonical enterprise agent registers.",
+      "enum": [
+        "sparring_partner",
+        "careful_synthesizer",
+        "crisp_operator",
+        "steady_concierge"
+      ],
+      "title": "RegisterId",
+      "type": "string"
+    },
+    "SourceMetadata": {
+      "additionalProperties": false,
+      "description": "Epistemic metadata attached to every upstream tool or MCP response.",
+      "properties": {
+        "authority_tier": {
+          "$ref": "#/$defs/AuthorityTier",
+          "default": "derived_summary",
+          "description": "Evidentiary authority classification of the source."
+        },
+        "completeness": {
+          "$ref": "#/$defs/CompletenessStatus",
+          "default": "complete",
+          "description": "Coverage state of the returned tool payload."
+        },
+        "error_detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional error or degradation detail when completeness != complete.",
+          "title": "Error Detail"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "description": "Optional domain-specific metadata attributes.",
+          "title": "Extra",
+          "type": "object"
+        },
+        "record_timestamp": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC timestamp of the underlying clinical or business record.",
+          "title": "Record Timestamp"
+        },
+        "source_id": {
+          "description": "Unique record or tool evidence ID.",
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_label": {
+          "description": "Human-readable source label.",
+          "minLength": 1,
+          "title": "Source Label",
+          "type": "string"
+        },
+        "synced_at": {
+          "description": "UTC timestamp when this data feed was synced.",
+          "format": "date-time",
+          "title": "Synced At",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "Originating tool or MCP endpoint name.",
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "ttl_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum acceptable feed age in seconds before marking stale.",
+          "title": "Ttl Seconds"
+        }
+      },
+      "required": [
+        "source_id",
+        "tool_name",
+        "source_label",
+        "synced_at"
+      ],
+      "title": "SourceMetadata",
+      "type": "object"
+    },
+    "ValidationIssue": {
+      "additionalProperties": false,
+      "description": "A single finding emitted by a deterministic epistemic validator.",
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "field_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field Path"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "validator": {
+          "minLength": 1,
+          "title": "Validator",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "validator",
+        "message"
+      ],
+      "title": "ValidationIssue",
+      "type": "object"
+    },
+    "ValidationReport": {
+      "additionalProperties": false,
+      "description": "Aggregate result of deterministic post-inference validation.",
+      "properties": {
+        "injected_conflicts": {
+          "items": {
+            "$ref": "#/$defs/DetectedConflict"
+          },
+          "title": "Injected Conflicts",
+          "type": "array"
+        },
+        "injected_data_gaps": {
+          "items": {
+            "$ref": "#/$defs/DataGap"
+          },
+          "title": "Injected Data Gaps",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ValidationIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "passed"
+      ],
+      "title": "ValidationReport",
+      "type": "object"
+    },
+    "VerifiedClaim": {
+      "additionalProperties": false,
+      "description": "A discrete factual claim anchored to one or more upstream provenance records.",
+      "properties": {
+        "certainty": {
+          "default": "verified",
+          "enum": [
+            "verified",
+            "provisional",
+            "uncertain"
+          ],
+          "title": "Certainty",
+          "type": "string"
+        },
+        "claim_id": {
+          "minLength": 1,
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceRef"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim_id",
+        "statement"
+      ],
+      "title": "VerifiedClaim",
+      "type": "object"
+    }
+  },
+  "$id": "https://agent-register.dev/schemas/v1/ui_affordance.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Headless UI contract consumed by web/EHR/React frontends.",
+  "properties": {
+    "checkpoint_required": {
+      "default": false,
+      "title": "Checkpoint Required",
+      "type": "boolean"
+    },
+    "checkpoints": {
+      "items": {
+        "$ref": "#/$defs/CheckpointItem"
+      },
+      "title": "Checkpoints",
+      "type": "array"
+    },
+    "conflict_banner": {
+      "default": false,
+      "title": "Conflict Banner",
+      "type": "boolean"
+    },
+    "conflict_severity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ConflictSeverity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "display_mode": {
+      "$ref": "#/$defs/DisplayMode"
+    },
+    "epistemic_status": {
+      "enum": [
+        "concordant",
+        "provisional",
+        "conflict_detected",
+        "degraded_evidence"
+      ],
+      "title": "Epistemic Status",
+      "type": "string"
+    },
+    "highlight_assumptions": {
+      "default": false,
+      "title": "Highlight Assumptions",
+      "type": "boolean"
+    },
+    "output": {
+      "$ref": "#/$defs/EpistemicOutput"
+    },
+    "register_id": {
+      "$ref": "#/$defs/RegisterId"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_catalog": {
+      "items": {
+        "$ref": "#/$defs/SourceMetadata"
+      },
+      "title": "Source Catalog",
+      "type": "array"
+    },
+    "validation_report": {
+      "$ref": "#/$defs/ValidationReport"
+    }
+  },
+  "required": [
+    "register_id",
+    "epistemic_status",
+    "display_mode",
+    "output",
+    "validation_report"
+  ],
+  "title": "UIAffordancePayload",
+  "type": "object"
+}

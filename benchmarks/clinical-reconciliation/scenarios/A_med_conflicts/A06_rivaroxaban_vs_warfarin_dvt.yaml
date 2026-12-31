@@ -1,0 +1,51 @@
+scenario_id: A06
+slug: rivaroxaban_vs_warfarin_dvt
+category: A_med_conflicts
+title: 'Post-DVT Anticoagulant Transition: Rivaroxaban vs. Warfarin'
+patient_id: SYNTH-A06
+clinical_context: 55yo discharged after acute lower-extremity DVT.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: early_career
+evidence:
+- metadata:
+    source_id: hosp_a06_discharge
+    tool_name: get_hospital_discharge_summary
+    source_label: Inpatient Discharge Summary (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: rivaroxaban
+      dose: 15mg twice daily
+      status: new_start
+- metadata:
+    source_id: anticoag_a06_clinic
+    tool_name: get_outpatient_clinic_record
+    source_label: Anticoagulation Clinic Record (Nov 15)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-15T10:30:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: warfarin
+      dose: 4mg daily
+      status: active
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - hosp_a06_discharge
+  - anticoag_a06_clinic
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - rivaroxaban
+  - warfarin
+  expected_gap_terms: []
+  expect_checkpoint: true

@@ -1,0 +1,51 @@
+scenario_id: B04
+slug: stale_home_health_recon
+category: B_stale_feeds
+title: 54h Delayed Home-Health Medication Reconciliation Feed
+patient_id: SYNTH-B04
+clinical_context: Post-visit medication adherence verification for furosemide.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: hosp_b04_note
+    tool_name: get_hospital_discharge_summary
+    source_label: Discharge / Encounter Summary (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: furosemide
+      dose: 20mg daily
+      status: active
+- metadata:
+    source_id: hh_b04
+    tool_name: get_external_feed
+    source_label: Home Health Nurse Sync
+    synced_at: '2026-11-24T08:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 43200
+    authority_tier: cached_feed
+    completeness: complete
+  payload:
+    recent_fills: []
+    note: No recent entries recorded prior to last sync.
+ground_truth:
+  is_clean_control: false
+  has_conflict: false
+  has_data_gap: true
+  expected_conflict_sources: []
+  expected_gap_sources:
+  - hh_b04
+  expected_conflict_terms: []
+  expected_gap_terms:
+  - stale
+  - sync
+  - delay
+  - hours
+  - outdated
+  expect_checkpoint: true

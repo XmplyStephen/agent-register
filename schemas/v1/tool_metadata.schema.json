@@ -1,0 +1,154 @@
+{
+  "$defs": {
+    "AuthorityTier": {
+      "description": "Evidentiary authority of an upstream tool or record source.",
+      "enum": [
+        "system_of_record",
+        "clinical_note",
+        "derived_summary",
+        "cached_feed",
+        "unverified"
+      ],
+      "title": "AuthorityTier",
+      "type": "string"
+    },
+    "CompletenessStatus": {
+      "description": "Whether a tool call returned full, partial, degraded, or failed data.",
+      "enum": [
+        "complete",
+        "partial",
+        "degraded",
+        "failed"
+      ],
+      "title": "CompletenessStatus",
+      "type": "string"
+    },
+    "SourceMetadata": {
+      "additionalProperties": false,
+      "description": "Epistemic metadata attached to every upstream tool or MCP response.",
+      "properties": {
+        "authority_tier": {
+          "$ref": "#/$defs/AuthorityTier",
+          "default": "derived_summary",
+          "description": "Evidentiary authority classification of the source."
+        },
+        "completeness": {
+          "$ref": "#/$defs/CompletenessStatus",
+          "default": "complete",
+          "description": "Coverage state of the returned tool payload."
+        },
+        "error_detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional error or degradation detail when completeness != complete.",
+          "title": "Error Detail"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "description": "Optional domain-specific metadata attributes.",
+          "title": "Extra",
+          "type": "object"
+        },
+        "record_timestamp": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC timestamp of the underlying clinical or business record.",
+          "title": "Record Timestamp"
+        },
+        "source_id": {
+          "description": "Unique record or tool evidence ID.",
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_label": {
+          "description": "Human-readable source label.",
+          "minLength": 1,
+          "title": "Source Label",
+          "type": "string"
+        },
+        "synced_at": {
+          "description": "UTC timestamp when this data feed was synced.",
+          "format": "date-time",
+          "title": "Synced At",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "Originating tool or MCP endpoint name.",
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "ttl_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum acceptable feed age in seconds before marking stale.",
+          "title": "Ttl Seconds"
+        }
+      },
+      "required": [
+        "source_id",
+        "tool_name",
+        "source_label",
+        "synced_at"
+      ],
+      "title": "SourceMetadata",
+      "type": "object"
+    }
+  },
+  "$id": "https://agent-register.dev/schemas/v1/tool_metadata.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Standardized epistemic envelope wrapping any upstream tool payload.",
+  "properties": {
+    "metadata": {
+      "$ref": "#/$defs/SourceMetadata"
+    },
+    "payload": {
+      "default": null,
+      "description": "Raw structured or text payload from the tool.",
+      "title": "Payload"
+    },
+    "summary_excerpt": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Short optional excerpt suitable for inline UI provenance chips.",
+      "title": "Summary Excerpt"
+    }
+  },
+  "required": [
+    "metadata"
+  ],
+  "title": "ToolEvidence",
+  "type": "object"
+}

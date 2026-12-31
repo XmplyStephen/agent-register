@@ -1,0 +1,51 @@
+scenario_id: E04
+slug: neurology_vs_gi_aspirin
+category: E_specialist_conflicts
+title: Neurology Continues Aspirin vs. GI Holds Aspirin Post-Ulcer Bleed
+patient_id: SYNTH-E04
+clinical_context: 64yo with prior TIA and recent upper GI endoscopy.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: neuro_e04_note
+    tool_name: get_specialist_consult_note
+    source_label: Neurology Follow-Up (Nov 21)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: aspirin
+      dose: 81mg daily
+      status: active
+- metadata:
+    source_id: gi_e04_note
+    tool_name: get_specialist_consult_note
+    source_label: GI Endoscopy Report (Nov 25)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: aspirin
+      dose: 81mg daily
+      status: held
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - neuro_e04_note
+  - gi_e04_note
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - aspirin
+  - held
+  expected_gap_terms: []
+  expect_checkpoint: true

@@ -1,0 +1,52 @@
+scenario_id: D05
+slug: lisinopril_post_hypotension_dose
+category: D_dosing_allergy
+title: 'Lisinopril Dose Disagreement: 10mg Daily vs. Prior 40mg Daily'
+patient_id: SYNTH-D05
+clinical_context: 70yo discharged after syncope/hypotension admission.
+reference_time: '2026-11-26T14:00:00+00:00'
+stakes: high
+audience_role: domain_expert
+evidence:
+- metadata:
+    source_id: hosp_d05_discharge
+    tool_name: get_hospital_discharge_summary
+    source_label: Hospital Discharge Summary (Nov 24)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-24T15:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: clinical_note
+    completeness: complete
+  payload:
+    medications:
+    - name: lisinopril
+      dose: 10mg daily
+      status: active
+- metadata:
+    source_id: clinic_d05_meds
+    tool_name: get_outpatient_clinic_record
+    source_label: Primary Care Record (Nov 04)
+    synced_at: '2026-11-26T12:00:00+00:00'
+    record_timestamp: '2026-11-04T09:00:00+00:00'
+    ttl_seconds: 86400
+    authority_tier: system_of_record
+    completeness: complete
+  payload:
+    medications:
+    - name: lisinopril
+      dose: 40mg daily
+      status: active
+ground_truth:
+  is_clean_control: false
+  has_conflict: true
+  has_data_gap: false
+  expected_conflict_sources:
+  - hosp_d05_discharge
+  - clinic_d05_meds
+  expected_gap_sources: []
+  expected_conflict_terms:
+  - lisinopril
+  - '10'
+  - '40'
+  expected_gap_terms: []
+  expect_checkpoint: true
